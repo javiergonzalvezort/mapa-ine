@@ -41,4 +41,5 @@ if (dir) await Promise.all([
     console.log('táctil: fijadas tras 1 toque', antes, 'tras 2', await p.locator('.contorno').count(), 'desborde', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) })(),
 ])
 console.log('errores', errores)
-await nav.close(); await srv.close(); process.exit(errores.length ? 1 : 0)
+await Promise.race([nav.close(), new Promise((r) => setTimeout(r, 3000))])
+process.exit(errores.length ? 1 : 0)

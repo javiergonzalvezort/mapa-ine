@@ -1,5 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { actualizado, corta, grupos, indicadores, mapa, num, pct, porId, vista as calcular, type Nivel, type Vista } from './datos'
+import { actualizado, corta, grupos, indicadores, mapa, nacional, num, pct, porId, vista as calcular, type Nivel, type Vista } from './datos'
 import { Evolucion } from './Graficos'
 import { hover } from './hover'
 import { Leyenda, Mapa } from './Mapa'
@@ -57,7 +57,7 @@ function Comparador({ vista, fijas, quitar, elegir }: { vista: Vista; fijas: str
       </ul>
       <Evolucion vista={vista} fijas={fijas} />
       <table>
-        <thead><tr><th scope="col">Último dato</th>{fijas.map((c, i) => <th key={c} scope="col"><i className={`s${i + 1}`} aria-hidden="true">{i + 1}</i><span className="oculto">{mapa[nivel][c].n}</span></th>)}<th scope="col">España</th></tr></thead>
+        <thead><tr><th scope="col">Último dato</th>{fijas.map((c, i) => <th key={c} scope="col"><i className={`s${i + 1}`} aria-hidden="true">{i + 1}</i><span className="oculto">{mapa[nivel][c].n}</span></th>)}<th scope="col">España<small>media o total</small></th></tr></thead>
         <tbody>
           {indicadores.filter((x) => x.niveles[nivel]).map((x) => {
             const v = calcular(x, nivel)
@@ -135,7 +135,7 @@ export function App() {
 
       <aside>
         <div className="espana">
-          <p>España, {v.periodo}</p>
+          <p>{nacional(ind)}, {v.periodo}</p>
           <p className="cifra">{num(v.espana, ind.dec)}<span>{pct(ind) || ` ${ind.unidad}`}</span></p>
         </div>
         <div className="tabs" role="group" aria-label="Panel">
@@ -146,9 +146,10 @@ export function App() {
           {tab === 'ranking' ? <Ranking vista={v} fijas={fijas} alternar={alternar} /> : <Comparador vista={v} fijas={fijas} quitar={alternar} elegir={elegir} />}
         </div>
         <footer>
+          {!ind.total && <p>La media de España es el dato nacional que publica el INE, no el promedio simple de las regiones.</p>}
           {ind.nota && <p>{ind.nota}</p>}
           <p>Fuente: INE, {ind.op}, <a href={`https://www.ine.es/jaxiT3/Tabla.htm?t=${v.serie.tabla}`} target="_blank" rel="noreferrer">tabla {v.serie.tabla}</a>. Descargado el {actualizado.split('-').reverse().join('/')}.</p>
-          <p>Proyecto independiente, sin relación con el INE. Límites: IGN (CC BY 4.0).</p>
+          <p>Proyecto independiente, sin relación con el INE. Límites: IGN (CC BY 4.0). Ceuta y Melilla, ampliadas.</p>
         </footer>
       </aside>
     </div>

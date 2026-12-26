@@ -21,6 +21,7 @@ const Base = memo(function Base({ vista }: { vista: Vista }) {
       </defs>
       <use href="#silueta" y={34} className="sombra" filter="url(#sombra)" />
       <path d={mapa.marco} className="marco" />
+      {mapa.rotulos.map((r) => <text key={r.t} x={r.x} y={r.y} className="rotulo">{r.t}</text>)}
       {capas.map((y) => <use key={y} href="#silueta" y={y} className="canto" />)}
       <g key={vista.nivel} className="regiones">
         {Object.entries(regiones).map(([c, r]) => {

@@ -10,7 +10,7 @@
   :root {
     --mar: #0d1a21; --mar2: #13252e; --panel: #14232b; --tinta: #eef4f6; --tinta2: #9fb3bc; --linea: #2b3f49;
     --junta: #0d1a21; --canto: #3a1a10; --canto-alto: #f8c9b2; --sombra: #000;
-    --r0: #4a2519; --r1: #743019; --r2: #a5431f; --r3: #d3643a; --r4: #f0966f; --r5: #fdd6c4;
+    --r0: #603426; --r1: #82391f; --r2: #a5431f; --r3: #d3643a; --r4: #f0966f; --r5: #fdd6c4;
     --sd: #2a3b44; --sd2: #3d515b;
     --s1: #338ced; --s2: #e76624; --s3: #00a888; --s0: #8b9ca5;
   }
@@ -52,6 +52,7 @@ main { display: flex; flex-direction: column; min-height: 0; padding: 24px 20px 
 .canto { fill: var(--canto); pointer-events: none; }
 .canto-alto { fill: var(--canto-alto); }
 .marco { fill: none; stroke: var(--tinta2); opacity: .4; }
+.rotulo { fill: var(--tinta2); font-size: 18px; text-anchor: middle; pointer-events: none; }
 .regiones path { stroke: var(--junta); stroke-width: 1.2; stroke-linejoin: round; cursor: pointer; transition: fill .32s ease-out; }
 .tapa { stroke: var(--junta); stroke-width: 1.5; stroke-linejoin: round; }
 .q0, .t0 { fill: var(--r0); background: var(--r0); } .q1, .t1 { fill: var(--r1); background: var(--r1); }
@@ -132,5 +133,6 @@ footer { padding: 12px 20px 16px; font-size: 12px; color: var(--tinta2); border-
 @media (max-width: 640px) {
   .ficha { position: fixed; top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; transform: none !important; }
   .chispa svg { width: 100%; height: auto; }
+  .rotulo { font-size: 27px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

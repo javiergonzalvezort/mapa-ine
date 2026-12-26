@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { corta, mapa, num, pct, type Serie, type Vista } from './datos'
+import { corta, mapa, nacional, num, pct, type Serie, type Vista } from './datos'
 
 type P = (number | null)[]
 const linea = (v: P, x: (i: number) => number, y: (n: number) => number) => {
@@ -38,7 +38,7 @@ export function Evolucion({ vista, fijas }: { vista: Vista; fijas: string[] }) {
   const { serie, ind, nivel } = vista
   const series = fijas.filter((c) => serie.valores[c]).map((c) => ({ c, n: mapa[nivel][c].n, v: serie.valores[c], s: `s${fijas.indexOf(c) + 1}` }))
   if (!series.length) return <p className="vacio">El INE no publica este dato para las regiones elegidas.</p>
-  if (!ind.total) series.push({ c: 'es', n: 'España', v: serie.espana, s: 's0' })
+  if (!ind.total) series.push({ c: 'es', n: nacional(ind), v: serie.espana, s: 's0' })
   const ns = series.flatMap((s) => s.v).filter((n): n is number => n != null)
   const W = 340, H = 176, L = 46, R = 8, T = 10, B = 22, u = serie.periodos.length - 1
   let min = Math.min(...ns), max = Math.max(...ns)

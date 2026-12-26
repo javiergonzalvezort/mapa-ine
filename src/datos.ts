@@ -10,7 +10,7 @@ export type Indicador = {
 export type Region = { n: string; d: string; c: number[] }
 
 export const { actualizado, indicadores } = datosJson as unknown as { actualizado: string; indicadores: Indicador[] }
-export const mapa = mapaJson as unknown as { w: number; h: number; silueta: string; marco: string } & Record<Nivel, Record<string, Region>>
+export const mapa = mapaJson as unknown as { w: number; h: number; silueta: string; marco: string; rotulos: { t: string; x: number; y: number }[] } & Record<Nivel, Record<string, Region>>
 export const porId = new Map(indicadores.map((i) => [i.id, i]))
 export const grupos = [...new Set(indicadores.map((i) => i.grupo))]
 export const CLASES = 6
@@ -56,11 +56,14 @@ export function vista(ind: Indicador, nivel: Nivel): Vista {
   return v
 }
 
+/** La cifra nacional es una media en las tasas y un total en los recuentos. */
+export const nacional = (i: Indicador) => (i.total ? 'Total de España' : 'Media de España')
+
 export function frente(v: Vista, f: Fila) {
   if (v.ind.total) return `${num((f.valor / v.espana) * 100, 1)} % del total de España`
   const d = f.valor - v.espana
-  if (Number(Math.abs(d).toFixed(v.ind.dec)) === 0) return 'Igual que España'
+  if (Number(Math.abs(d).toFixed(v.ind.dec)) === 0) return 'Igual que la media de España'
   const sentido = d > 0 ? 'más' : 'menos'
-  if (v.ind.unidad === '%') return `${num(Math.abs(d), v.ind.dec)} puntos ${sentido} que España`
-  return `${num(Math.abs(d / v.espana) * 100, 0)} % ${sentido} que España`
+  if (v.ind.unidad === '%') return `${num(Math.abs(d), v.ind.dec)} puntos ${sentido} que la media de España`
+  return `${num(Math.abs(d / v.espana) * 100, 0)} % ${sentido} que la media de España`
 }

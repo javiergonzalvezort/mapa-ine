@@ -22,15 +22,15 @@ const cw = bc[1][0] - bc[0][0], ch = bc[1][1] - bc[0][1]
 const H = Math.ceil(cy + ch + M + 14)
 
 const r1 = (n) => Math.round(n * 10) / 10
+// Ceuta y Melilla no se verían a escala: se amplían y se colocan sobre el recuadro de Canarias
+const ciudad = (id, x, y) => geoConicConformal().rotate([4, 0]).parallels([35, 36])
+  .fitExtent([[x - 36, y - 28], [x + 36, y + 28]], col(geoms.filter((g) => g.id === id)))
+const yCiudad = cy - 82
+const ciudades = { 51: ciudad('51', 52, yCiudad), 52: ciudad('52', 144, yCiudad) }
+const rotulos = [['Ceuta', 52], ['Melilla', 144]].map(([t, x]) => ({ t, x, y: r1(yCiudad + 62) }))
 const una = (gs) => {
-  const g = merge(topo, gs), proy = esCan(gs[0].id) ? can : pen, path = geoPath(proy).digits(1)
+  const g = merge(topo, gs), proy = ciudades[gs[0].id] ?? (esCan(gs[0].id) ? can : pen), path = geoPath(proy).digits(1)
   const mayor = g.coordinates.map((c) => ({ type: 'Polygon', coordinates: c })).sort((a, b) => geoArea(b) - geoArea(a))[0]
-  const [[a, b], [c, d]] = path.bounds(g)
-  // Ceuta y Melilla no se verían a escala: se dibujan como un círculo
-  if (c - a < 14 && d - b < 14) {
-    const x = r1((a + c) / 2), y = r1((b + d) / 2), R = 8
-    return { d: `M${x - R},${y}a${R},${R} 0 1,0 ${2 * R},0a${R},${R} 0 1,0 ${-2 * R},0Z`, c: [x, y] }
-  }
   return { d: path(g), c: path.centroid(mayor).map(r1) }
 }
 const de = (ids) => una(geoms.filter((g) => ids.includes(g.id)))
@@ -39,6 +39,6 @@ const nivel = (nombres, ids) => Object.fromEntries(Object.keys(nombres).sort().m
 const provincia = nivel(PROVINCIAS, (k) => [k]), ccaa = nivel(CCAA, provinciasDe)
 const silueta = geoPath(pen).digits(1)(merge(topo, geoms.filter((g) => !esCan(g.id) && +g.id < 51))) + ccaa['05'].d + ccaa['18'].d + ccaa['19'].d
 const marco = `M${M - 8},${r1(cy - 12)}H${r1(M + cw + 20)}V${H - 6}`
-const out = { w: W, h: H, silueta, marco, ccaa, provincia }
+const out = { w: W, h: H, silueta, marco, rotulos, ccaa, provincia }
 writeFileSync(new URL('../src/data/mapa.json', import.meta.url), JSON.stringify(out))
 console.log(W, H, `${JSON.stringify(out).length >> 10} KB`)
