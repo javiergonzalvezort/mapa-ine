@@ -57,7 +57,7 @@ function Comparador({ vista, fijas, quitar, elegir }: { vista: Vista; fijas: str
       </ul>
       <Evolucion vista={vista} fijas={fijas} />
       <table>
-        <thead><tr><th scope="col">Último dato</th>{fijas.map((c, i) => <th key={c} scope="col"><i className={`s${i + 1}`} aria-hidden="true">{i + 1}</i><span className="oculto">{mapa[nivel][c].n}</span></th>)}<th scope="col">España<small>media o total</small></th></tr></thead>
+        <thead><tr><th scope="col">Último dato</th>{fijas.map((c, i) => <th key={c} scope="col"><i className={`s${i + 1}`} aria-hidden="true">{i + 1}</i><span className="oculto">{mapa[nivel][c].n}</span></th>)}<th scope="col">España<small>M media, T total</small></th></tr></thead>
         <tbody>
           {indicadores.filter((x) => x.niveles[nivel]).map((x) => {
             const v = calcular(x, nivel)
@@ -65,7 +65,7 @@ function Comparador({ vista, fijas, quitar, elegir }: { vista: Vista; fijas: str
               <tr key={x.id} className={x.id === vista.ind.id ? 'on' : ''}>
                 <th scope="row"><button onClick={() => elegir(x.id)}>{x.corto}</button><small>{x.unidad}</small></th>
                 {fijas.map((c) => <td key={c}>{v.fila.has(c) ? corta(v.fila.get(c)!.valor, x) : <abbr title="Sin dato">–</abbr>}</td>)}
-                <td className="es">{corta(v.espana, x)}</td>
+                <td className="es">{corta(v.espana, x)}<sup><abbr title={nacional(x)}>{x.total ? 'T' : 'M'}</abbr></sup></td>
               </tr>
             )
           })}

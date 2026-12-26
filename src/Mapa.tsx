@@ -23,6 +23,8 @@ const Base = memo(function Base({ vista }: { vista: Vista }) {
       <path d={mapa.marco} className="marco" />
       {mapa.rotulos.map((r) => <text key={r.t} x={r.x} y={r.y} className="rotulo">{r.t}</text>)}
       {capas.map((y) => <use key={y} href="#silueta" y={y} className="canto" />)}
+      {/* Zona sensible amplia: Ceuta y Melilla son pequeñas y de forma irregular */}
+      {mapa.rotulos.map((r) => <rect key={r.t} data-c={r[vista.nivel]} x={r.x - 44} y={r.y - 98} width="88" height="106" className="zona" />)}
       <g key={vista.nivel} className="regiones">
         {Object.entries(regiones).map(([c, r]) => {
           const f = vista.fila.get(c)

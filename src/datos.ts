@@ -10,7 +10,7 @@ export type Indicador = {
 export type Region = { n: string; d: string; c: number[] }
 
 export const { actualizado, indicadores } = datosJson as unknown as { actualizado: string; indicadores: Indicador[] }
-export const mapa = mapaJson as unknown as { w: number; h: number; silueta: string; marco: string; rotulos: { t: string; x: number; y: number }[] } & Record<Nivel, Record<string, Region>>
+export const mapa = mapaJson as unknown as { w: number; h: number; silueta: string; marco: string; rotulos: ({ t: string; x: number; y: number } & Record<Nivel, string>)[] } & Record<Nivel, Record<string, Region>>
 export const porId = new Map(indicadores.map((i) => [i.id, i]))
 export const grupos = [...new Set(indicadores.map((i) => i.grupo))]
 export const CLASES = 6
