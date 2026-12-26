@@ -14,6 +14,7 @@
     "test": "node --test \"scripts/*.test.mjs\"",
     "data": "node scripts/snapshot.mjs",
     "hover": "node scripts/medir-hover.mjs",
+    "og": "node scripts/og.mjs",
     "geo": "node scripts/build-geo.mjs"
   },
   "dependencies": {
