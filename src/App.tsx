@@ -5,6 +5,18 @@ import { hover } from './hover'
 import { Leyenda, Mapa } from './Mapa'
 
 const MAX = 3
+// Dentro del Space de Hugging Face la web va en un iframe (/mapa/?space): el enlace a las preguntas abre la otra pestaña.
+const EN_SPACE = new URLSearchParams(location.search).has('space')
+const SPACE = 'https://huggingface.co/spaces/JavierGO123/ask-to-INE'
+// Mismo indicador con otra clave en Pregunta al INE
+const CLAVE_SPACE: Record<string, string> = { mayores: 'envejecimiento', pib: 'pib_pc', coste: 'coste_laboral' }
+
+/** Enlace a Pregunta al INE con el indicador y las regiones elegidas, para seguir con preguntas. */
+function aPregunta(id: string, nivel: Nivel, fijas: string[]) {
+  const q = new URLSearchParams({ i: CLAVE_SPACE[id] ?? id, n: nivel })
+  if (fijas.length) q.set('t', fijas.map((c) => `${nivel === 'ccaa' ? 'ccaa' : 'prov'}:${c}`).join(','))
+  return `${EN_SPACE ? '../' : SPACE}?${q}`.replaceAll('%3A', ':').replaceAll('%2C', ',')
+}
 type Estado = { ind: string; nivel: Nivel; fijas: Record<Nivel, string[]> }
 
 function leer(): Estado {
@@ -87,7 +99,11 @@ export function App() {
     history.replaceState(null, '', `#${q}`)
   }, [e.ind, nivel, fijas])
   useEffect(() => {
-    const f = () => setE(leer())
+    const f = () => {
+      const n = leer()
+      setE(n)
+      setTab(n.fijas[n.nivel].length ? 'comparar' : 'ranking')
+    }
     addEventListener('hashchange', f)
     return () => removeEventListener('hashchange', f)
   }, [])
@@ -137,6 +153,8 @@ export function App() {
         <div className="espana">
           <p>{nacional(ind)}, {v.periodo}</p>
           <p className="cifra">{num(v.espana, ind.dec)}<span>{pct(ind) || ` ${ind.unidad}`}</span></p>
+          <a className="preguntar" href={aPregunta(ind.id, nivel, fijas)} target={EN_SPACE ? '_parent' : '_blank'} rel="noreferrer">
+            {fijas.length ? `Pregunta al INE por ${fijas.length === 1 ? mapa[nivel][fijas[0]].n : 'estas regiones'}` : 'Pregunta al INE por este dato'} →</a>
         </div>
         <div className="tabs" role="group" aria-label="Panel">
           <button aria-pressed={tab === 'ranking'} onClick={() => setTab('ranking')}>Ranking</button>

@@ -10,10 +10,12 @@ Interactive map of Spain with official statistics from the national statistics i
 INE JSON API → scripts/snapshot.mjs → src/data/datos.json → static site (Vite + React)
 ```
 
-- **No live calls.** INE takes seconds per table, so the data ships with the page. A weekly GitHub Action refreshes the snapshot; if a region is missing or a total does not add up, the refresh is rejected and the previous data stays.
+- **No live calls.** INE takes seconds per table, so the data ships with the site as `datos.json`, fetched when the page opens (so whoever serves it can drop in newer data without rebuilding). A weekly GitHub Action refreshes the snapshot; if a region is missing or a total does not add up, the refresh is rejected and the previous data stays.
 - **Fast hover.** Paths are projected at build time, the hovered region is drawn in its own SVG layer, and hover state lives outside React, so the map never re-renders. `npm run hover` measures it in real Chrome.
 - **Comparable figures.** Every region is shown for the same period: the latest one published for at least 90 % of them. Colours split regions into six equal-sized groups.
 - **Finding the tables.** The INE [MCP server](https://github.com/es-ine/mcp) was used to locate tables and filters (`scripts/catalogo.mjs`). The site does not use it.
+
+- **Also inside [Pregunta al INE](https://huggingface.co/spaces/JavierGO123/ask-to-INE).** The same build (relative paths) is served in the Space's *Mapa* tab, which keeps `datos.json` fresh from this repo. The map links back to the questions with the chosen indicator and regions.
 
 ## Development
 

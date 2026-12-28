@@ -1,4 +1,3 @@
-import datosJson from './data/datos.json'
 import mapaJson from './data/mapa.json'
 
 export type Nivel = 'ccaa' | 'provincia'
@@ -9,7 +8,19 @@ export type Indicador = {
 }
 export type Region = { n: string; d: string; c: number[] }
 
-export const { actualizado, indicadores } = datosJson as unknown as { actualizado: string; indicadores: Indicador[] }
+type Datos = { actualizado: string; indicadores: Indicador[] }
+
+/** La foto publicada junto a la web; si no se puede descargar (p. ej. con `npm run dev`), la del repo. */
+async function cargar(): Promise<Datos> {
+  try {
+    const r = await fetch('datos.json', { cache: 'no-cache' })
+    const d = (await r.json()) as Datos
+    if (r.ok && Array.isArray(d.indicadores) && d.indicadores.length) return d
+  } catch { /* se usa la copia del repo */ }
+  return (await import('./data/datos.json')).default as unknown as Datos
+}
+
+export const { actualizado, indicadores } = await cargar()
 export const mapa = mapaJson as unknown as { w: number; h: number; silueta: string; marco: string; rotulos: ({ t: string; x: number; y: number } & Record<Nivel, string>)[] } & Record<Nivel, Record<string, Region>>
 export const porId = new Map(indicadores.map((i) => [i.id, i]))
 export const grupos = [...new Set(indicadores.map((i) => i.grupo))]
